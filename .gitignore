@@ -12,6 +12,8 @@
 # testing
 /coverage
 /.geminiignore
+dental_leads_invo_health.numbers
+InvoHealth email.numbers
 
 
 # production

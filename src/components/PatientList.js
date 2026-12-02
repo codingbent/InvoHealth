@@ -1,6 +1,5 @@
 import { useEffect, useState, useMemo, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
-import { toZonedTime } from "date-fns-tz";
 import ExcelJS from "exceljs";
 import { saveAs } from "file-saver";
 import { authFetch } from "./authfetch";
@@ -17,6 +16,21 @@ import { fetchPaymentMethods } from "../api/payment.api";
 import "../css/Patientlist.css";
 
 const LIMIT = 20;
+
+const MONTH_NAMES = [
+    "January",
+    "February",
+    "March",
+    "April",
+    "May",
+    "June",
+    "July",
+    "August",
+    "September",
+    "October",
+    "November",
+    "December",
+];
 
 function buildFilterParams(filters) {
     const params = new URLSearchParams();
@@ -270,25 +284,12 @@ export default function PatientList(props) {
         const grouped = {};
 
         activeAppointments.forEach((a) => {
-            let monthKey;
-            const dayKey = a.date;
-
-            if (clinicTimezone) {
-                const [y, m, d] = a.date.split("-").map(Number);
-                const [hh, mm] = (a.time || "00:00").split(":").map(Number);
-                const utc = new Date(Date.UTC(y, m - 1, d, hh, mm));
-                const local = toZonedTime(utc, clinicTimezone);
-                monthKey = local.toLocaleString("default", {
-                    month: "long",
-                    year: "numeric",
-                });
-            } else {
-                const [y, m, d] = a.date.split("-").map(Number);
-                monthKey = new Date(y, m - 1, d).toLocaleString("default", {
-                    month: "long",
-                    year: "numeric",
-                });
-            }
+            const dayKey = a.date; // "YYYY-MM-DD", already in clinic local time
+            if (!dayKey || typeof dayKey !== "string") return;
+            const [y, m] = dayKey.split("-").map(Number);
+            const monthName = MONTH_NAMES[m - 1];
+            if (!y || !monthName) return;
+            const monthKey = `${monthName} ${y}`;
 
             if (!grouped[monthKey]) grouped[monthKey] = {};
             if (!grouped[monthKey][dayKey]) grouped[monthKey][dayKey] = [];
@@ -296,7 +297,7 @@ export default function PatientList(props) {
         });
 
         return grouped;
-    }, [activeAppointments, clinicTimezone]);
+    }, [activeAppointments]);
 
     const monthTotal = useMemo(() => {
         const totals = {};
