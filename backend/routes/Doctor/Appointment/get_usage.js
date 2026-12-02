@@ -10,7 +10,9 @@ const { getSubscriptionStatus } = require("../../../utils/subscription_check");
 
 router.get("/get_usage", fetchuser, async (req, res) => {
     try {
-        const doctor = await Doc.findById(req.user.doctorId);
+        const doctorId =
+            req.user.role === "doctor" ? req.user.id : req.user.doctorId;
+        const doctor = await Doc.findById(doctorId);
 
         if (!doctor) {
             return res.status(404).json({
@@ -41,19 +43,27 @@ router.get("/get_usage", fetchuser, async (req, res) => {
             });
         }
 
+        const billingCycle = doctor.subscription?.billingCycle || "monthly";
+        const resolveLimit = (baseLimit = 0) =>
+            baseLimit === -1
+                ? -1
+                : billingCycle === "yearly"
+                  ? baseLimit * 12
+                  : baseLimit;
+
         // USAGE
         const usage = {
             images: {
                 used: doctor.usage?.imageUploads || 0,
-                limit: planData.imageLimit ?? 0,
+                limit: resolveLimit(planData.imageLimit ?? 0),
             },
             invoices: {
                 used: doctor.usage?.invoiceDownloads || 0,
-                limit: planData.invoiceLimit ?? 0,
+                limit: resolveLimit(planData.invoiceLimit ?? 0),
             },
             exports: {
                 used: doctor.usage?.excelExports || 0,
-                limit: planData.excelLimit ?? 0,
+                limit: resolveLimit(planData.excelLimit ?? 0),
             },
         };
 

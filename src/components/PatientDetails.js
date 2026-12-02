@@ -1,4 +1,4 @@
-import { useEffect, useState, useMemo, useCallback } from "react";
+import { useEffect, useState, useMemo, useCallback, useRef } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { authFetch } from "./authfetch";
 import {
@@ -31,6 +31,7 @@ export default function PatientDetails({
     showAlert,
     currency,
     usage,
+    onUsageChange,
     categoryName,
     subCategoryName,
     country,
@@ -58,8 +59,14 @@ export default function PatientDetails({
     const [editPatientOpen, setEditPatientOpen] = useState(false);
     const [editingVisit, setEditingVisit] = useState(null);
     const [invoiceDialog, setInvoiceDialog] = useState(null);
+    const [liveUsage, setLiveUsage] = useState(usage);
+    const isRecordingInvoiceRef = useRef(false);
     // eslint-disable-next-line
     const [countries, setCountries] = useState([]);
+
+    useEffect(() => {
+        setLiveUsage(usage);
+    }, [usage]);
 
     const fetchDoctor = useCallback(async () => {
         try {
@@ -219,8 +226,72 @@ export default function PatientDetails({
         }
     };
 
-    const handleInvoiceClick = (visit) => {
-        const invoiceUsage = usage?.invoices;
+    const recordAndGenerateInvoice = async (visit, includeDiscount) => {
+        if (!doctor) {
+            showAlert("Doctor details not loaded yet!", "warning");
+            return;
+        }
+        if (isRecordingInvoiceRef.current) return;
+        isRecordingInvoiceRef.current = true;
+        try {
+            const res = await authFetch(
+                `${API_BASE_URL}/api/doctor/appointment/record_invoice_download`,
+                { method: "POST" },
+            );
+            const data = await res.json();
+            if (!data?.success) {
+                throw new Error(
+                    data?.error || "Failed to record invoice download",
+                );
+            }
+
+            if (data.invoices) {
+                setLiveUsage((prev) => {
+                    const next = { ...(prev || {}), invoices: data.invoices };
+                    onUsageChange?.(next);
+                    return next;
+                });
+            }
+
+            generateInvoicePDF(
+                visit,
+                includeDiscount,
+                doctor,
+                details,
+                showAlert,
+            );
+        } catch (err) {
+            showAlert(
+                err?.message || "Invoice download limit reached",
+                err?.code === "SUBSCRIPTION_EXPIRED" ? "danger" : "warning",
+            );
+        } finally {
+            isRecordingInvoiceRef.current = false;
+        }
+    };
+
+    const handleInvoiceClick = async (visit) => {
+        if (isRecordingInvoiceRef.current) return;
+
+        let invoiceUsage = liveUsage?.invoices;
+        try {
+            const res = await authFetch(
+                `${API_BASE_URL}/api/doctor/appointment/get_usage`,
+            );
+            const data = await res.json();
+            if (data?.success && data.usage) {
+                setLiveUsage(data.usage);
+                onUsageChange?.(data.usage);
+                invoiceUsage = data.usage.invoices;
+            }
+        } catch (err) {
+            showAlert(
+                err?.message || "Failed to verify invoice download limit",
+                err?.code === "SUBSCRIPTION_EXPIRED" ? "danger" : "warning",
+            );
+            return;
+        }
+
         if (invoiceUsage?.isLimitReached) {
             showAlert("Invoice download limit reached", "warning");
             return;
@@ -230,37 +301,29 @@ export default function PatientDetails({
         } else if (invoiceUsage?.remaining === 1) {
             setInvoiceDialog({ visit, type: "last" });
         } else {
-            generateInvoicePDF(visit, true, doctor, details, showAlert);
+            await recordAndGenerateInvoice(visit, true);
         }
     };
 
-    const handleDialogConfirm = (choice) => {
+    const handleDialogConfirm = async (choice) => {
         if (!invoiceDialog) return;
         const { visit, type } = invoiceDialog;
         setInvoiceDialog(null);
         if (type === "discount") {
             const includeDiscount = choice;
-            const invoiceUsage = usage?.invoices;
+            const invoiceUsage = liveUsage?.invoices;
             if (invoiceUsage?.remaining === 1) {
                 setInvoiceDialog({ visit, type: "last", includeDiscount });
             } else {
-                generateInvoicePDF(
-                    visit,
-                    includeDiscount,
-                    doctor,
-                    details,
-                    showAlert,
-                );
+                await recordAndGenerateInvoice(visit, includeDiscount);
             }
         } else if (type === "last") {
-            if (choice)
-                generateInvoicePDF(
+            if (choice) {
+                await recordAndGenerateInvoice(
                     visit,
                     invoiceDialog.includeDiscount ?? true,
-                    doctor,
-                    details,
-                    showAlert,
                 );
+            }
         }
     };
 
@@ -1036,7 +1099,7 @@ export default function PatientDetails({
                 <EditAppointment
                     showAlert={showAlert}
                     currency={currency}
-                    usage={usage}
+                    usage={liveUsage}
                     appointmentId={editingVisit.appointmentId}
                     visit={editingVisit.visit}
                     availableServices={availableServices}
@@ -1194,7 +1257,7 @@ export default function PatientDetails({
                         <AddAppointment
                             showAlert={showAlert}
                             currency={currency}
-                            usage={usage}
+                            usage={liveUsage}
                             country={country}
                             preselectedPatient={{
                                 _id: id,

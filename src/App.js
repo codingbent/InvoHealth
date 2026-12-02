@@ -108,6 +108,7 @@ function DoctorApp({
   currency,
   doctor,
   usage,
+  onUsageChange,
   services,
   availability,
   country,
@@ -140,6 +141,7 @@ function DoctorApp({
                 showAlert={showAlert}
                 currency={currency}
                 usage={usage}
+                onUsageChange={onUsageChange}
                 services={services}
               />
             </PrivateRoute>
@@ -327,6 +329,7 @@ function App() {
           currency={currency}
           doctor={doctor}
           usage={usage}
+          onUsageChange={setUsage}
           services={services}
           availability={availability}
           country={country}

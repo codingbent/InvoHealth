@@ -215,7 +215,11 @@ export default function SubscriptionPage({
 
     const safeUsage = isExpired
         ? { excelExports: 0, invoiceDownloads: 0, imageUploads: 0 }
-        : usage;
+        : {
+              excelExports: usage?.excelExports || 0,
+              invoiceDownloads: usage?.invoiceDownloads || 0,
+              imageUploads: usage?.imageUploads || 0,
+          };
     const planKey = subscription.plan.toLowerCase();
     const planLimits =
         planKey === "free"
@@ -273,7 +277,7 @@ export default function SubscriptionPage({
         : "No Expiry";
 
     const excelPercent =
-        isExpired || excelLimit <= 0
+        isExpired || excelLimit === 0
             ? 0
             : excelLimit === -1
               ? safeUsage.excelExports > 0
@@ -365,7 +369,12 @@ export default function SubscriptionPage({
     };
 
     const renderTable = (list) => {
-        if (!list.length) return <div className="sp-empty">No records</div>;
+        if (!list.length)
+            return (
+                <div className="sp-empty">
+                    No {activeTab} payment records
+                </div>
+            );
 
         return (
             <table className="sp-table">
@@ -374,8 +383,8 @@ export default function SubscriptionPage({
                         <th>Date</th>
                         <th>Plan</th>
                         <th>Billing</th>
-                        <th>Amount</th>
-                        <th>Status</th>
+                        <th className="right">Amount</th>
+                        <th className="right">Status</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -386,7 +395,7 @@ export default function SubscriptionPage({
 
                         return (
                             <tr key={p._id}>
-                                <td>
+                                <td className="sp-date-cell">
                                     {new Date(p.paidAt).toLocaleDateString(
                                         "en-IN",
                                     )}
@@ -404,22 +413,22 @@ export default function SubscriptionPage({
                                     </span>
                                 </td>
                                 <td>
-                                    <span
-                                        className="sp-pill"
-                                        style={{
-                                            border: "none",
-                                            borderRadius: "0",
-                                        }}
-                                    >
-                                        {(p.billingCycle || "").toUpperCase()}
+                                    <span className="sp-billing-text">
+                                        {(p.billingCycle || "-").toUpperCase()}
                                     </span>
                                 </td>
-                                <td>
-                                    <span className="sp-amount">
+                                <td className="right">
+                                    <span
+                                        className="sp-amount"
+                                        style={{
+                                            justifyContent: "flex-end",
+                                            color: pStyle.color,
+                                        }}
+                                    >
                                         {formatCurrency(p.amountPaid)}
                                     </span>
                                 </td>
-                                <td>
+                                <td className="right">
                                     <span
                                         className="sp-pill"
                                         style={{
@@ -428,7 +437,7 @@ export default function SubscriptionPage({
                                             color: pStyle.color,
                                         }}
                                     >
-                                        {(p.status || "").toLowerCase()}
+                                        {(p.status || "").toUpperCase()}
                                     </span>
                                 </td>
                             </tr>
@@ -440,28 +449,62 @@ export default function SubscriptionPage({
     };
 
     const renderMobileCards = (list) => {
+        if (!list.length) return null;
+
         return (
             <div className="sp-mob-table">
-                {list.map((item) => (
-                    <div key={item._id} className="sp-pay-card">
-                        <div className="sp-pay-top">
-                            <span className="sp-pill">
-                                {(item.status || "").toUpperCase()}
-                            </span>
-                            <span className="sp-pay-date">
-                                {new Date(item.paidAt).toLocaleDateString(
-                                    "en-IN",
-                                )}
-                            </span>
+                {list.map((item) => {
+                    const pStyle = paymentStatusStyle(item.status);
+                    const pc =
+                        PLAN_COLORS[item.plan?.toLowerCase()] || "#60a5fa";
+
+                    return (
+                        <div key={item._id} className="sp-pay-card">
+                            <div className="sp-pay-top">
+                                <span
+                                    className="sp-pill"
+                                    style={{
+                                        background: pStyle.bg,
+                                        borderColor: pStyle.border,
+                                        color: pStyle.color,
+                                    }}
+                                >
+                                    {(item.status || "").toUpperCase()}
+                                </span>
+                                <span className="sp-pay-date">
+                                    {new Date(item.paidAt).toLocaleDateString(
+                                        "en-IN",
+                                    )}
+                                </span>
+                            </div>
+                            <div className="sp-pay-bottom">
+                                <div className="sp-pay-meta">
+                                    <span
+                                        className="sp-pill"
+                                        style={{
+                                            background: `${pc}12`,
+                                            borderColor: `${pc}30`,
+                                            color: pc,
+                                        }}
+                                    >
+                                        {item.plan}
+                                    </span>
+                                    <span className="sp-billing-text">
+                                        {(
+                                            item.billingCycle || "-"
+                                        ).toUpperCase()}
+                                    </span>
+                                </div>
+                                <span
+                                    className="sp-pay-amount"
+                                    style={{ color: pStyle.color }}
+                                >
+                                    {formatCurrency(item.amountPaid)}
+                                </span>
+                            </div>
                         </div>
-                        <div className="sp-pay-bottom">
-                            <span>{item.plan}</span>
-                            <span className="sp-pay-amount">
-                                {formatCurrency(item.amountPaid)}
-                            </span>
-                        </div>
-                    </div>
-                ))}
+                    );
+                })}
             </div>
         );
     };
@@ -709,63 +752,74 @@ export default function SubscriptionPage({
 
                 {/* Payment History */}
                 <div className="sp-card">
-                    <div className="sp-card-header">
-                        <div className="sp-card-icon">
-                            <Clock size={15} />
-                        </div>
-                        <div className="sp-card-title">Payment History</div>
-                        <div className="sp-card-subtitle">
-                            (Last 5 payment records)
-                        </div>
-                    </div>
-                    <div className="sp-active-tab">
-                        {["success", "pending", "failed"].map((tab) => (
-                            <button
-                                key={tab}
-                                onClick={() => setActiveTab(tab)}
+                    <div
+                        style={{
+                            position: "absolute",
+                            top: 0,
+                            left: "10%",
+                            right: "10%",
+                            height: 1,
+                            background:
+                                "linear-gradient(90deg, transparent, rgba(77,124,246,0.35), transparent)",
+                        }}
+                    />
+                    <div className="sp-card-header sp-card-header--history">
+                        <div className="sp-card-header-left">
+                            <div
+                                className="sp-card-icon"
                                 style={{
-                                    padding: "6px 12px",
-                                    borderRadius: 8,
-                                    border: "1px solid #2e3d5c",
-                                    background:
-                                        activeTab === tab
-                                            ? tab === "success"
-                                                ? "rgba(74,222,128,0.15)"
-                                                : tab === "pending"
-                                                  ? "rgba(251,146,60,0.15)"
-                                                  : "rgba(248,113,113,0.15)"
-                                            : "transparent",
-                                    color:
-                                        tab === "success"
-                                            ? "#4ade80"
-                                            : tab === "pending"
-                                              ? "#fb923c"
-                                              : "#f87171",
-                                    cursor: "pointer",
-                                    fontSize: "0.75rem",
+                                    background: "rgba(77,124,246,0.1)",
+                                    color: "#60a5fa",
                                 }}
                             >
-                                {tab.toUpperCase()}
-                            </button>
-                        ))}
+                                <Clock size={15} />
+                            </div>
+                            <div className="sp-card-title-group">
+                                <div className="sp-card-title">
+                                    Payment History
+                                </div>
+                                <div className="sp-card-subtitle">
+                                    Last 5 payment records
+                                </div>
+                            </div>
+                        </div>
+
+                        <div className="sp-active-tab" role="tablist">
+                            {[
+                                {
+                                    key: "success",
+                                    label: "Success",
+                                    count: successPayments.length,
+                                },
+                                {
+                                    key: "pending",
+                                    label: "Pending",
+                                    count: pendingPayments.length,
+                                },
+                                {
+                                    key: "failed",
+                                    label: "Failed",
+                                    count: failedPayments.length,
+                                },
+                            ].map((tab) => (
+                                <button
+                                    key={tab.key}
+                                    type="button"
+                                    role="tab"
+                                    aria-selected={activeTab === tab.key}
+                                    className={`sp-tab-btn sp-tab-btn--${tab.key}${activeTab === tab.key ? " active" : ""}`}
+                                    onClick={() => setActiveTab(tab.key)}
+                                >
+                                    <span>{tab.label}</span>
+                                    <span className="sp-tab-count">
+                                        {tab.count}
+                                    </span>
+                                </button>
+                            ))}
+                        </div>
                     </div>
 
-                    <div className="sp-card-body" style={{ padding: "16px" }}>
-                        <h3
-                            style={{
-                                marginBottom: 10,
-                                color:
-                                    activeTab === "success"
-                                        ? "#4ade80"
-                                        : activeTab === "pending"
-                                          ? "#fb923c"
-                                          : "#f87171",
-                            }}
-                        >
-                            {activeTab.charAt(0).toUpperCase() +
-                                activeTab.slice(1)}{" "}
-                            Payments
-                        </h3>
+                    <div className="sp-card-body sp-card-body--history">
                         {renderTable(paginatedData)}
                         {renderMobileCards(paginatedData)}
                     </div>

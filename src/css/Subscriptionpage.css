@@ -256,6 +256,24 @@
 .sp-table td.right {
     text-align: right;
 }
+.sp-table th:first-child,
+.sp-table td:first-child {
+    padding-left: 24px;
+}
+.sp-table th:last-child,
+.sp-table td:last-child {
+    padding-right: 24px;
+}
+.sp-date-cell {
+    color: #8599be !important;
+    font-variant-numeric: tabular-nums;
+}
+.sp-billing-text {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    color: #6b7fa8;
+}
 
 .sp-pill {
     display: inline-block;
@@ -293,6 +311,12 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
+    gap: 10px;
+}
+.sp-pay-meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
 }
 .sp-pay-date {
     font-size: 10px;
@@ -364,20 +388,108 @@
     margin: 14px 0;
 }
 
+.sp-card-header--history {
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px 16px;
+}
+
+.sp-card-header-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.sp-card-title-group {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
 .sp-card-subtitle {
-    font-size: 12px;
-    color: #64748b;
-    margin-top: 4px;
+    font-size: 10px;
+    color: #4a5a7a;
+    letter-spacing: 0.03em;
+}
+
+.sp-card-body--history {
+    padding: 8px 0 12px;
 }
 
 .sp-active-tab {
     margin-left: auto;
     display: flex;
-    gap: 8px;
+    align-items: center;
+    gap: 6px;
     flex-wrap: wrap;
 }
 
+.sp-tab-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 11px;
+    border-radius: 20px;
+    border: 1px solid #1a2234;
+    background: rgba(255, 255, 255, 0.02);
+    color: #6b7fa8;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition:
+        background 0.15s ease,
+        border-color 0.15s ease,
+        color 0.15s ease;
+}
+
+.sp-tab-btn:hover {
+    background: rgba(255, 255, 255, 0.04);
+    border-color: #253049;
+    color: #9bb0d4;
+}
+
+.sp-tab-count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 16px;
+    height: 16px;
+    padding: 0 4px;
+    border-radius: 10px;
+    font-size: 9px;
+    background: rgba(255, 255, 255, 0.05);
+    color: inherit;
+}
+
+.sp-tab-btn--success.active {
+    background: rgba(74, 222, 128, 0.12);
+    border-color: rgba(74, 222, 128, 0.3);
+    color: #4ade80;
+}
+
+.sp-tab-btn--pending.active {
+    background: rgba(251, 146, 60, 0.12);
+    border-color: rgba(251, 146, 60, 0.3);
+    color: #fb923c;
+}
+
+.sp-tab-btn--failed.active {
+    background: rgba(248, 113, 113, 0.12);
+    border-color: rgba(248, 113, 113, 0.3);
+    color: #f87171;
+}
+
 @media (max-width: 640px) {
+    .sp-active-tab {
+        margin-left: 0;
+        width: 100%;
+    }
+    .sp-card-body--history {
+        padding: 12px 16px 16px;
+    }
     .sp-root {
         padding: 24px 16px 60px;
     }

@@ -67,7 +67,11 @@ router.get("/subscription", fetchuser, async (req, res) => {
                 baseAmount: sub.baseAmount || null,
                 paymentMethod: sub.paymentMethod || null,
             },
-            usage: doctor.usage,
+            usage: {
+                excelExports: doctor.usage?.excelExports || 0,
+                invoiceDownloads: doctor.usage?.invoiceDownloads || 0,
+                imageUploads: doctor.usage?.imageUploads || 0,
+            },
             joinedAt: doctor.createdAt,
         });
     } catch (error) {
