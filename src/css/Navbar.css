@@ -362,42 +362,11 @@
     letter-spacing: 0;
 }
 
-/* Status ring */
-.nb-avatar-ring {
-    position: absolute;
-    inset: -3px;
-    border-radius: 10px;
-    border: 1px solid rgba(77, 124, 246, 0.3);
-    animation: nb-ring-spin 6s linear infinite;
-    background: conic-gradient(
-        rgba(77, 124, 246, 0.4) 0deg,
-        transparent 120deg,
-        transparent 360deg
-    );
-}
-
-@keyframes nb-ring-spin {
-    from {
-        transform: rotate(0deg);
-    }
-    to {
-        transform: rotate(360deg);
-    }
-}
-
 /* Admin avatar */
 .nb-avatar--admin {
     background: rgba(245, 158, 11, 0.12);
     border-color: rgba(245, 158, 11, 0.25);
     color: #fbbf24;
-}
-.nb-avatar--admin .nb-avatar-ring {
-    border-color: rgba(245, 158, 11, 0.3);
-    background: conic-gradient(
-        rgba(245, 158, 11, 0.4) 0deg,
-        transparent 120deg,
-        transparent 360deg
-    );
 }
 
 .nb-avatar-label {

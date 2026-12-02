@@ -14,6 +14,35 @@ import {
 } from "lucide-react";
 import "../css/Navbar.css";
 
+function NavItem({ to, icon: Icon, children, onSelect }) {
+    return (
+        <NavLink
+            to={to}
+            className={({ isActive }) => `nb-link ${isActive ? "active" : ""}`}
+            onClick={onSelect}
+        >
+            {Icon && <Icon size={13} />}
+            <span>{children}</span>
+        </NavLink>
+    );
+}
+
+function DropItem({ icon: Icon, children, onClick, danger }) {
+    return (
+        <button
+            className={`nb-drop-item ${danger ? "danger" : ""}`}
+            onClick={onClick}
+        >
+            {Icon && (
+                <span className="nb-drop-item-icon">
+                    <Icon size={14} />
+                </span>
+            )}
+            <span>{children}</span>
+        </button>
+    );
+}
+
 export default function Navbar(props) {
     const { showAlert } = props;
     const navigate = useNavigate();
@@ -43,33 +72,12 @@ export default function Navbar(props) {
         navigate("/");
     };
 
-    const NavItem = ({ to, icon: Icon, children }) => (
-        <NavLink
-            to={to}
-            className={({ isActive }) => `nb-link ${isActive ? "active" : ""}`}
-            onClick={() => setMobileOpen(false)}
-        >
-            {Icon && <Icon size={13} />}
-            <span>{children}</span>
-        </NavLink>
-    );
+    const closeMobile = () => setMobileOpen(false);
 
-    const DropItem = ({ icon: Icon, children, onClick, danger }) => (
-        <button
-            className={`nb-drop-item ${danger ? "danger" : ""}`}
-            onClick={() => {
-                setDropdownOpen(false);
-                onClick();
-            }}
-        >
-            {Icon && (
-                <span className="nb-drop-item-icon">
-                    <Icon size={14} />
-                </span>
-            )}
-            <span>{children}</span>
-        </button>
-    );
+    const handleDropAction = (action) => {
+        setDropdownOpen(false);
+        action();
+    };
 
     // ── Superadmin navbar ──
     if (role === "superadmin") {
@@ -92,10 +100,14 @@ export default function Navbar(props) {
                     </NavLink>
 
                     <div className="nb-links">
-                        <NavItem to="/admin/fetchall_doctors" icon={Home}>
+                        <NavItem
+                            to="/admin/fetchall_doctors"
+                            icon={Home}
+                            onSelect={closeMobile}
+                        >
                             Home
                         </NavItem>
-                        <NavItem to="/about" icon={Info}>
+                        <NavItem to="/about" icon={Info} onSelect={closeMobile}>
                             About
                         </NavItem>
                     </div>
@@ -109,10 +121,6 @@ export default function Navbar(props) {
                             >
                                 <span className="nb-avatar nb-avatar--admin">
                                     A
-                                    <span
-                                        className="nb-avatar-ring"
-                                        aria-hidden
-                                    />
                                 </span>
                                 <span className="nb-avatar-label">Admin</span>
                                 <ChevronDown
@@ -136,7 +144,9 @@ export default function Navbar(props) {
                                     <DropItem
                                         icon={IndianRupee}
                                         onClick={() =>
-                                            navigate("/admin/pricing")
+                                            handleDropAction(() =>
+                                                navigate("/admin/pricing"),
+                                            )
                                         }
                                     >
                                         Set Pricing
@@ -144,7 +154,9 @@ export default function Navbar(props) {
                                     <DropItem
                                         icon={IndianRupee}
                                         onClick={() =>
-                                            navigate("/admin/payment")
+                                            handleDropAction(() =>
+                                                navigate("/admin/payment"),
+                                            )
                                         }
                                     >
                                         Payment Method
@@ -152,7 +164,9 @@ export default function Navbar(props) {
                                     <div className="nb-drop-divider" />
                                     <DropItem
                                         icon={LogOut}
-                                        onClick={handleLogout}
+                                        onClick={() =>
+                                            handleDropAction(handleLogout)
+                                        }
                                         danger
                                     >
                                         Logout
@@ -176,17 +190,33 @@ export default function Navbar(props) {
                 {mobileOpen && (
                     <div className="nb-mobile">
                         <div className="nb-mobile-inner">
-                            <NavItem to="/admin/fetchall_doctors" icon={Home}>
+                            <NavItem
+                                to="/admin/fetchall_doctors"
+                                icon={Home}
+                                onSelect={closeMobile}
+                            >
                                 Home
                             </NavItem>
-                            <NavItem to="/about" icon={Info}>
+                            <NavItem
+                                to="/about"
+                                icon={Info}
+                                onSelect={closeMobile}
+                            >
                                 About
                             </NavItem>
                             <div className="nb-mobile-divider" />
-                            <NavItem to="/admin/pricing" icon={IndianRupee}>
+                            <NavItem
+                                to="/admin/pricing"
+                                icon={IndianRupee}
+                                onSelect={closeMobile}
+                            >
                                 Set Pricing
                             </NavItem>
-                            <NavItem to="/admin/payment" icon={IndianRupee}>
+                            <NavItem
+                                to="/admin/payment"
+                                icon={IndianRupee}
+                                onSelect={closeMobile}
+                            >
                                 Payment Methods
                             </NavItem>
                             <div className="nb-mobile-divider" />
@@ -222,18 +252,26 @@ export default function Navbar(props) {
 
                 {/* Desktop links */}
                 <div className="nb-links">
-                    <NavItem to="/" icon={Home}>
+                    <NavItem to="/" icon={Home} onSelect={closeMobile}>
                         Home
                     </NavItem>
                     {role === "doctor" && (
-                        <NavItem to="/dashboard" icon={LayoutDashboard}>
+                        <NavItem
+                            to="/dashboard"
+                            icon={LayoutDashboard}
+                            onSelect={closeMobile}
+                        >
                             Dashboard
                         </NavItem>
                     )}
-                    <NavItem to="/tutorials" icon={BookOpen}>
+                    <NavItem
+                        to="/tutorials"
+                        icon={BookOpen}
+                        onSelect={closeMobile}
+                    >
                         Tutorials
                     </NavItem>
-                    <NavItem to="/about" icon={Info}>
+                    <NavItem to="/about" icon={Info} onSelect={closeMobile}>
                         About
                     </NavItem>
                 </div>
@@ -249,10 +287,6 @@ export default function Navbar(props) {
                             >
                                 <span className="nb-avatar">
                                     {name?.charAt(0)?.toUpperCase()}
-                                    <span
-                                        className="nb-avatar-ring"
-                                        aria-hidden
-                                    />
                                 </span>
                                 <span className="nb-name">{name}</span>
                                 <ChevronDown
@@ -275,7 +309,11 @@ export default function Navbar(props) {
                                     <div className="nb-drop-divider" />
                                     <DropItem
                                         icon={Stethoscope}
-                                        onClick={() => navigate("/profile")}
+                                        onClick={() =>
+                                            handleDropAction(() =>
+                                                navigate("/profile"),
+                                            )
+                                        }
                                     >
                                         My Profile
                                     </DropItem>
@@ -283,7 +321,11 @@ export default function Navbar(props) {
                                         <DropItem
                                             icon={IndianRupee}
                                             onClick={() =>
-                                                navigate("/subscriptionpage")
+                                                handleDropAction(() =>
+                                                    navigate(
+                                                        "/subscriptionpage",
+                                                    ),
+                                                )
                                             }
                                         >
                                             Billing & Subscription
@@ -292,20 +334,30 @@ export default function Navbar(props) {
                                     <div className="nb-drop-divider" />
                                     <DropItem
                                         icon={ShieldCheck}
-                                        onClick={() => navigate("/privacy")}
+                                        onClick={() =>
+                                            handleDropAction(() =>
+                                                navigate("/privacy"),
+                                            )
+                                        }
                                     >
                                         Privacy Policy
                                     </DropItem>
                                     <DropItem
                                         icon={FileText}
-                                        onClick={() => navigate("/terms")}
+                                        onClick={() =>
+                                            handleDropAction(() =>
+                                                navigate("/terms"),
+                                            )
+                                        }
                                     >
                                         Terms & Conditions
                                     </DropItem>
                                     <div className="nb-drop-divider" />
                                     <DropItem
                                         icon={LogOut}
-                                        onClick={handleLogout}
+                                        onClick={() =>
+                                            handleDropAction(handleLogout)
+                                        }
                                         danger
                                     >
                                         Logout
@@ -331,38 +383,59 @@ export default function Navbar(props) {
             {mobileOpen && (
                 <div className="nb-mobile">
                     <div className="nb-mobile-inner">
-                        <NavItem to="/" icon={Home}>
+                        <NavItem to="/" icon={Home} onSelect={closeMobile}>
                             Home
                         </NavItem>
                         {role === "doctor" && (
-                            <NavItem to="/dashboard" icon={LayoutDashboard}>
+                            <NavItem
+                                to="/dashboard"
+                                icon={LayoutDashboard}
+                                onSelect={closeMobile}
+                            >
                                 Dashboard
                             </NavItem>
                         )}
-                        <NavItem to="/tutorials" icon={BookOpen}>
+                        <NavItem
+                            to="/tutorials"
+                            icon={BookOpen}
+                            onSelect={closeMobile}
+                        >
                             Tutorials
                         </NavItem>
-                        <NavItem to="/about" icon={Info}>
+                        <NavItem to="/about" icon={Info} onSelect={closeMobile}>
                             About
                         </NavItem>
                         {token && (
                             <>
                                 <div className="nb-mobile-divider" />
-                                <NavItem to="/profile" icon={Stethoscope}>
+                                <NavItem
+                                    to="/profile"
+                                    icon={Stethoscope}
+                                    onSelect={closeMobile}
+                                >
                                     My Profile
                                 </NavItem>
                                 {role === "doctor" && (
                                     <NavItem
                                         to="/subscriptionpage"
                                         icon={IndianRupee}
+                                        onSelect={closeMobile}
                                     >
                                         Billing & Subscription
                                     </NavItem>
                                 )}
-                                <NavItem to="/privacy" icon={ShieldCheck}>
+                                <NavItem
+                                    to="/privacy"
+                                    icon={ShieldCheck}
+                                    onSelect={closeMobile}
+                                >
                                     Privacy Policy
                                 </NavItem>
-                                <NavItem to="/terms" icon={FileText}>
+                                <NavItem
+                                    to="/terms"
+                                    icon={FileText}
+                                    onSelect={closeMobile}
+                                >
                                     Terms & Conditions
                                 </NavItem>
                                 <div className="nb-mobile-divider" />

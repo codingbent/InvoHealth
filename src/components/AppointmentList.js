@@ -213,7 +213,6 @@ export default function AppointmentList({
                         dayApps={appointmentsByMonth[month][day]}
                         categoryColor={categoryColor}
                         navigate={navigate}
-                        loading={loading}
                         currency={currency}
                         subCategoryColor={subCategoryColor}
                         paymentOptions={paymentOptions}

@@ -20,7 +20,6 @@ const AppointmentDay = memo(function AppointmentDay({
     categoryColor,
     subCategoryColor,
     navigate,
-    loading,
     currency,
     paymentOptions,
     getPaymentLabel,
@@ -34,63 +33,6 @@ const AppointmentDay = memo(function AppointmentDay({
     const getTime = (a) => a.time || "";
     const statusClass = (s) =>
         s === "Paid" ? "pl-paid" : s === "Partial" ? "pl-partial" : "pl-unpaid";
-
-    if (loading) {
-        return (
-            <div style={{ marginBottom: 24 }}>
-                <div
-                    className="pl-skeleton"
-                    style={{ height: 36, borderRadius: 8, marginBottom: 10 }}
-                />
-                <div className="pl-table-card">
-                    {[1, 2, 3, 4].map((i) => (
-                        <div className="pl-skeleton-row" key={i}>
-                            <div
-                                className="pl-skeleton"
-                                style={{ width: "22%", height: 12 }}
-                            />
-                            <div
-                                className="pl-skeleton"
-                                style={{ width: "10%", height: 12 }}
-                            />
-                            <div
-                                className="pl-skeleton"
-                                style={{
-                                    width: "12%",
-                                    height: 18,
-                                    borderRadius: 20,
-                                }}
-                            />
-                            <div
-                                className="pl-skeleton"
-                                style={{
-                                    width: "10%",
-                                    height: 12,
-                                    marginLeft: "auto",
-                                }}
-                            />
-                            <div
-                                className="pl-skeleton"
-                                style={{
-                                    width: "12%",
-                                    height: 18,
-                                    borderRadius: 20,
-                                }}
-                            />
-                            <div
-                                className="pl-skeleton"
-                                style={{
-                                    width: 30,
-                                    height: 30,
-                                    borderRadius: 7,
-                                }}
-                            />
-                        </div>
-                    ))}
-                </div>
-            </div>
-        );
-    }
 
     return (
         <div style={{ marginBottom: 24 }}>
